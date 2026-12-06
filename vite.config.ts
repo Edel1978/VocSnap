@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { legacyCss } from './scripts/legacyCss'
 import { readdirSync, readFileSync } from 'node:fs'
 
 // Cache-Name aus den Tesseract-Versionen: nach einem Update werden Worker, Kern und Sprachdaten neu geladen.
@@ -17,10 +18,14 @@ const tesseractCache = [
 // Mit BASE_PATH überschreibbar, z. B. BASE_PATH=/VocSnap/ npm run build.
 export default defineConfig({
   base: process.env.BASE_PATH ?? './',
+  // Auch ältere iPhones (Safari 14/15) unterstützen, siehe scripts/legacyCss.ts.
+  // CSS-Ziel bleibt modern, damit neue Geräte die Original-Farben bekommen; die Ersatzregeln ergänzt legacyCss.
+  build: { target: ['es2020', 'safari14'], cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4'] },
   define: { __TESSERACT_CACHE__: JSON.stringify(tesseractCache) },
   plugins: [
     react(),
     tailwindcss(),
+    legacyCss(),
     VitePWA({
       // Neu laden steuert die App selbst (src/ui/UpdateWatcher.tsx).
       registerType: 'prompt',
