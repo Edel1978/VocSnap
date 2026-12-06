@@ -39,7 +39,7 @@ export function SettingsPage() {
       </div>
       <div className={`${card} animate-pop mt-4 divide-y divide-slate-100 overflow-hidden p-0 dark:divide-slate-800`} style={{ animationDelay: '80ms' }}>
         <ListRow onClick={() => restartTour(updateSettings, navigate)} icon="bulb" color="#F59E0B" title="Anleitung" detail="So funktioniert VocSnap" />
-        <ListRow to="/einstellungen/info" icon="info" color="#64748B" title="Über VocSnap" />
+        <ListRow to="/einstellungen/info" icon="info" color="#64748B" title="Über VocSnap" detail={`Version vom ${__BUILD_TIME__}`} />
       </div>
     </div>
   )
@@ -252,6 +252,7 @@ function About() {
           Voc<span className="text-orange-500">Snap</span>
         </p>
         <p className={muted}>Fotografieren. Lernen. Können.</p>
+        <p className="mt-2 text-xs font-semibold text-slate-400">Version vom {__BUILD_TIME__}</p>
       </section>
       <Section title="Deine Daten">
         <p className={muted}>

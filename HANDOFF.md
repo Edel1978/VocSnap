@@ -24,6 +24,7 @@ Lesereihenfolge für einen Neueinstieg: `CLAUDE.md`, `SPEC.md`, diese Datei.
 | R7a | fertig | Startseite ohne Scrollen, Snappys Tagesaufgabe, 3D-Symbole, Abzeichen mit Vitrine, Lektion, Neu-Menü, Einstellungen, Einführung angepasst |
 | E5 Motivation und Feinschliff | fertig | XP, Level, Streak, Tagesziel, Abzeichen, Bestenliste, Konfetti, Avatare, App-Icons, Offline (PWA), Navigation mit Icons |
 | F1 Ältere iPhones | fertig, ungetestet auf echtem Gerät | Gemeldet: auf einem alten iPhone „alles verzerrt“. Ursache: Tailwind 4 braucht Safari 16.4 (`@layer`, `oklch`, `color-mix`, `dvh`, Verläufe „in oklab“); ältere Safari verwerfen fast das ganze CSS. Lösung: `scripts/legacyCss.ts` ergänzt das fertige CSS im Build um Ersatzregeln (postcss-preset-env, dazu vh statt dvh und Verläufe ohne Farbraum), JS-Ziel `safari14`. Moderne Browser bekommen weiter die Original-Farben. Geprüft mit Playwright-WebKit 15.0 (alt) sowie WebKit 18 und Chromium (Vergleich vorher/nachher). Ziel: iOS 15 (iPhone 6s/7/SE 1 und neuer); iOS 14 wahrscheinlich, iOS 12 (iPhone 6) nicht. |
+| F2 Versionsanzeige | fertig | Unter „Mehr“ und in „Über VocSnap“ steht „Version vom …“ (Build-Zeitpunkt, deutsche Zeit, aus `vite.config.ts` als `__BUILD_TIME__`). Daran sieht man, ob ein Gerät das letzte Update schon geladen hat. |
 
 Status: offen / in Arbeit / fertig.
 

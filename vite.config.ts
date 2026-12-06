@@ -14,6 +14,13 @@ const tesseractCache = [
   ...readdirSync('node_modules/@tesseract.js-data').map((l) => `${l}${version(`@tesseract.js-data/${l}`)}`),
 ].join('-')
 
+// Zeitpunkt des Builds, wird unter „Mehr“ angezeigt. Daran sieht man, ob ein Gerät schon die neue Version hat.
+const buildTime = new Intl.DateTimeFormat('de-DE', {
+  timeZone: 'Europe/Berlin',
+  dateStyle: 'medium',
+  timeStyle: 'short',
+}).format(new Date())
+
 // Basis-Pfad: relativ, damit die App unter jedem Unterpfad läuft (GitHub Pages, eigener Webspace).
 // Mit BASE_PATH überschreibbar, z. B. BASE_PATH=/VocSnap/ npm run build.
 export default defineConfig({
@@ -21,7 +28,7 @@ export default defineConfig({
   // Auch ältere iPhones (Safari 14/15) unterstützen, siehe scripts/legacyCss.ts.
   // CSS-Ziel bleibt modern, damit neue Geräte die Original-Farben bekommen; die Ersatzregeln ergänzt legacyCss.
   build: { target: ['es2020', 'safari14'], cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4'] },
-  define: { __TESSERACT_CACHE__: JSON.stringify(tesseractCache) },
+  define: { __TESSERACT_CACHE__: JSON.stringify(tesseractCache), __BUILD_TIME__: JSON.stringify(buildTime) },
   plugins: [
     react(),
     tailwindcss(),
