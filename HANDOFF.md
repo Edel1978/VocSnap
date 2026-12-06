@@ -23,6 +23,7 @@ Lesereihenfolge für einen Neueinstieg: `CLAUDE.md`, `SPEC.md`, diese Datei.
 | R7 Umgestaltung | fertig | Danach R7b: Lernen mit bunten Modus-Kacheln, Erfolge mit Reitern (Abzeichen/Statistik/Bestenliste), Mehr mit Profil-Kopf und 3D-Symbolen. Unterseiten ohne Logo-Kopfzeile, Prüfungsseite mit Countdown-Karte, Lektion mit Leiste neu/wackelig/sicher; Fortschritt und Farbpunkte nur in der gelernten Richtung (`src/learn/progress.ts`). |
 | R7a | fertig | Startseite ohne Scrollen, Snappys Tagesaufgabe, 3D-Symbole, Abzeichen mit Vitrine, Lektion, Neu-Menü, Einstellungen, Einführung angepasst |
 | E5 Motivation und Feinschliff | fertig | XP, Level, Streak, Tagesziel, Abzeichen, Bestenliste, Konfetti, Avatare, App-Icons, Offline (PWA), Navigation mit Icons |
+| F1 Ältere iPhones | fertig, ungetestet auf echtem Gerät | Gemeldet: auf einem alten iPhone „alles verzerrt“. Ursache: Tailwind 4 braucht Safari 16.4 (`@layer`, `oklch`, `color-mix`, `dvh`, Verläufe „in oklab“); ältere Safari verwerfen fast das ganze CSS. Lösung: `scripts/legacyCss.ts` ergänzt das fertige CSS im Build um Ersatzregeln (postcss-preset-env, dazu vh statt dvh und Verläufe ohne Farbraum), JS-Ziel `safari14`. Moderne Browser bekommen weiter die Original-Farben. Geprüft mit Playwright-WebKit 15.0 (alt) sowie WebKit 18 und Chromium (Vergleich vorher/nachher). Ziel: iOS 15 (iPhone 6s/7/SE 1 und neuer); iOS 14 wahrscheinlich, iOS 12 (iPhone 6) nicht. |
 
 Status: offen / in Arbeit / fertig.
 
@@ -229,6 +230,7 @@ Befehle: `npm run dev`, `npm test`, `npm run build`. Basis-Pfad ist relativ (`./
 
 - Android/Chrome: ⋮ → „App installieren“. Startton kommt automatisch (installierte Chrome-App).
 - Samsung: „Web-App installieren“ in Samsung Internet geht über Play; Play Protect blockierte, Lösung: Details → „Trotzdem installieren“. Samsung Internet lässt den Startton ohne Berührung nicht zu (vom Nutzer akzeptiert, kein Knopf).
+- iPhone: in Safari Teilen → „Zum Home-Bildschirm“. Ältere iPhones ab iOS 15 werden über `scripts/legacyCss.ts` unterstützt (F1). Dort keine Vibration, Startton erst nach Berührung, Aussprache-Modus unzuverlässig.
 - Xiaomi: in Chrome installieren; vorher Einstellungen → Apps → Chrome → Weitere Berechtigungen → „Verknüpfungen auf dem Startbildschirm erstellen“ erlauben. Speicherbereiniger kann Websitedaten löschen, deshalb Sicherungs-Erinnerung.
 - Hinweise zu kommerzieller Nutzung wurden besprochen: GitHub Pages ist nicht für kommerzielle Angebote gedacht (auch nicht mit Pro), Repo hat keine LICENSE (= alle Rechte vorbehalten), Gemini verlangt für EU-Apps den Bezahl-Zugang und Mindestalter 18. Noch keine Entscheidung des Nutzers.
 
