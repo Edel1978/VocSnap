@@ -46,6 +46,8 @@ export function App() {
           <div className="absolute -top-24 -right-20 size-64 rounded-full bg-indigo-200 opacity-50 blur-3xl dark:bg-indigo-900/40" />
           <div className="absolute top-80 -left-28 size-56 rounded-full bg-orange-200 opacity-50 blur-3xl dark:bg-orange-900/20" />
         </div>
+        {/* iPhone: Statusleiste ist durchsichtig, beim Scrollen sonst Inhalt unter Uhrzeit und Akku. */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-slate-50/90 backdrop-blur dark:bg-slate-950/90" />
         <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
           <main className="flex-1 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
             <ErrorBoundaryForPath>

@@ -175,7 +175,7 @@ function LevelCard({ stats }: { stats: ProfileStats }) {
         </p>
         <p className="mt-2 text-sm text-indigo-100">Diese Woche: {stats.weekXp} XP</p>
       </div>
-      <Mascot mood="cheer" className="absolute -right-3 -bottom-3 w-20 opacity-90" />
+      <Mascot mood="cheer" className="absolute -right-3 -bottom-3 hidden w-20 opacity-90 min-[360px]:block" />
     </section>
   )
 }
@@ -262,7 +262,7 @@ function BadgeTile({ badge: b, progress, delay }: { badge: (typeof BADGES)[numbe
   if (b.secret && tier === 0) {
     return (
       <li style={{ animationDelay: `${delay}ms` }} className="animate-pop rounded-3xl border-2 border-dashed border-slate-200 p-2.5 pt-3 text-center dark:border-slate-700">
-        <span className="mx-auto flex h-14 w-[86px] items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
+        <span className="mx-auto flex h-14 w-full max-w-[86px] items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
           <Emoji name="lock" className="size-9 opacity-70" />
         </span>
         <b className="mt-1.5 block text-sm text-slate-500">Geheim</b>
@@ -281,7 +281,7 @@ function BadgeTile({ badge: b, progress, delay }: { badge: (typeof BADGES)[numbe
         <span className={`absolute top-1.5 right-1.5 rounded-full px-1.5 text-[9px] font-extrabold text-white ${TIER_BG[t]}`}>{TIER_NAMES[t][0]}</span>
       )}
       <span
-        className={`mx-auto flex h-14 w-[86px] items-center justify-center rounded-full border-[3.5px] bg-gradient-to-b from-white to-slate-50 dark:from-slate-800 dark:to-slate-900 ${
+        className={`mx-auto flex h-14 w-full max-w-[86px] items-center justify-center rounded-full border-[3.5px] bg-gradient-to-b from-white to-slate-50 dark:from-slate-800 dark:to-slate-900 ${
           tier > 0 ? TIER_RING[t] : 'border-dashed border-slate-200 dark:border-slate-700'
         }`}
       >
