@@ -173,11 +173,12 @@ function ProfileHome({ profileId, name, avatar }: { profileId: string; name: str
 
       <Link to="/erfolge" data-tour="stats" className={`${tile} block p-3`} aria-label="Erfolge anzeigen">
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center gap-0.5">
+          <span className="flex shrink-0 items-center gap-0.5">
             <Emoji name="fire" />
             <b className="font-display text-2xl leading-none">{stats.streak}</b>
           </span>
-          <span className="flex flex-1 justify-between">
+          {/* Schmale Bildschirme (z. B. iPhone mit Anzeigezoom, 320 px): kleinere Tage, damit nichts abgeschnitten wird. */}
+          <span className="flex min-w-0 flex-1 justify-between">
             {WEEK.map((d, i) => {
               const nr = dayNumber(addDays(monday, i))
               const done = stats.activeDays.has(nr)
@@ -186,13 +187,13 @@ function ProfileHome({ profileId, name, avatar }: { profileId: string; name: str
               return (
                 <span
                   key={d}
-                  className={`flex size-7 items-center justify-center rounded-full text-[10px] font-extrabold ${
+                  className={`flex size-[22px] shrink-0 items-center justify-center rounded-full text-[9px] font-extrabold min-[360px]:size-7 min-[360px]:text-[10px] ${
                     done
                       ? 'bg-orange-500 text-white'
                       : frozen
                         ? 'bg-sky-100 text-sky-600 dark:bg-sky-950'
                         : isToday
-                          ? 'border-[3px] border-dashed border-orange-400 text-orange-500'
+                          ? 'border-2 border-dashed border-orange-400 text-orange-500 min-[360px]:border-[3px]'
                           : 'bg-slate-100 text-slate-400 dark:bg-slate-800'
                   }`}
                   title={frozen ? 'Schutztag' : undefined}
@@ -202,7 +203,7 @@ function ProfileHome({ profileId, name, avatar }: { profileId: string; name: str
               )
             })}
           </span>
-          <span className="rounded-full bg-indigo-100 px-2 py-0.5 font-display text-sm font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Lv {stats.level.level}</span>
+          <span className="shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 font-display whitespace-nowrap text-sm font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Lv {stats.level.level}</span>
         </div>
         {total > 0 && (
           <div className="mt-2.5 flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-100 to-orange-100 px-2.5 py-2 dark:from-amber-950 dark:to-orange-950">
