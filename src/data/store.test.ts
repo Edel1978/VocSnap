@@ -154,4 +154,30 @@ describe('Export und Import', () => {
     await store.importAll(data)
     expect((await store.getProfile(p.id))?.name).toBe('neu')
   })
+
+  it('Lernverlauf aus dem Zwischenspeicher bleibt aktuell und sortiert', async () => {
+    const ev = (at: string) => ({ word_id: 'w', profile_id: 'p', direction: 'to_target' as const, mode: 'flashcard' as const, result: 'correct' as const, at })
+    await store.addReviewEvent(ev('2026-01-02T00:00:00.000Z'))
+    expect((await store.listReviewEvents('p')).length).toBe(1)
+    await store.addReviewEvent(ev('2026-01-03T00:00:00.000Z'))
+    await store.addReviewEvent(ev('2026-01-01T00:00:00.000Z'))
+    const list = await store.listReviewEvents('p')
+    expect(list.map((e) => e.at.slice(0, 10))).toEqual(['2026-01-01', '2026-01-02', '2026-01-03'])
+    // Änderungen am Ergebnis wirken nicht auf den Zwischenspeicher.
+    list.pop()
+    expect((await store.listReviewEvents('p')).length).toBe(3)
+    // Ein frischer Store sieht dasselbe direkt aus der Datenbank.
+    expect((await new DexieStore(db, 'device-b').listReviewEvents('p')).length).toBe(3)
+  })
+
+  it('Import leert den Zwischenspeicher', async () => {
+    const ev = { word_id: 'w', profile_id: 'p', direction: 'to_target' as const, mode: 'flashcard' as const, result: 'wrong' as const }
+    await store.addReviewEvent(ev)
+    expect((await store.listReviewEvents('p')).length).toBe(1)
+    const other = new DexieStore(db, 'device-b')
+    await other.addReviewEvent(ev)
+    const data = await other.exportAll()
+    await store.importAll(data)
+    expect((await store.listReviewEvents('p')).length).toBe(2)
+  })
 })
