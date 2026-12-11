@@ -22,6 +22,9 @@ describe('Aussprache', () => {
     expect(judgeSpeech(h('the House'), 'house')).toBe('correct')
     expect(judgeSpeech(h('maison'), 'la maison')).toBe('correct')
     expect(judgeSpeech(h("l'école"), "l'école")).toBe('correct')
+    expect(judgeSpeech(h('perro'), 'el perro')).toBe('correct')
+    expect(judgeSpeech(h('gli amici'), 'amici')).toBe('correct')
+    expect(judgeSpeech(h('apple'), 'apple')).toBe('correct')
   })
 
   it('prüft alle Alternativen und Varianten', () => {

@@ -1,7 +1,11 @@
 import type { ReviewResult } from '../data/types'
 
 // Artikel, die beim Eintippen fehlen dürfen (zählt dann als halber Fehler).
-const ARTICLES = ['der', 'die', 'das', 'den', 'dem', 'ein', 'eine', 'the', 'a', 'an', 'le', 'la', 'les', "l'", 'un', 'une', 'des']
+// Deutsch, Englisch, Französisch, Spanisch, Italienisch. Latein und Türkisch haben keine Artikel.
+const ARTICLES = [
+  ...['der', 'die', 'das', 'den', 'dem', 'ein', 'eine', 'the', 'a', 'an', 'le', 'la', 'les', "l'", 'un', 'une', 'des'],
+  ...['el', 'los', 'las', 'una', 'unos', 'unas', 'il', 'lo', 'i', 'gli', 'uno', "un'"],
+]
 
 function clean(s: string): string {
   return s.normalize('NFC').replace(/[’`´]/g, "'").replace(/\s+/g, ' ').trim()

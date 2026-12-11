@@ -12,8 +12,12 @@ export function Flashcard({ items, settings, onResults }: ModeProps) {
   const [flipped, setFlipped] = useState(false)
   const [dx, setDx] = useState(0)
   const start = useRef<number | null>(null)
+  // Nach der Antwort keine weiteren Eingaben, sonst dreht ein Nachzügler-Tipp die nächste Karte schon um.
+  const answered = useRef(false)
 
   const done = (result: ReviewResult) => {
+    if (answered.current) return
+    answered.current = true
     haptic.result(result)
     onResults([{ item, result }])
   }
@@ -40,7 +44,9 @@ export function Flashcard({ items, settings, onResults }: ModeProps) {
     if (swipe && start.current !== null) setDx(e.clientX - start.current)
   }
   const up = (e: PointerEvent) => {
-    const d = start.current === null ? 0 : e.clientX - start.current
+    // Nur umdrehen, wenn der Finger auch auf dieser Karte aufgesetzt hat.
+    if (start.current === null || answered.current) return
+    const d = e.clientX - start.current
     start.current = null
     setDx(0)
     if (swipe && Math.abs(d) >= SWIPE_DISTANCE) done(d > 0 ? 'correct' : 'wrong')
@@ -94,10 +100,11 @@ export function Flashcard({ items, settings, onResults }: ModeProps) {
           </button>
         </div>
       ) : (
-        flipped && (
-          <div className="grid grid-cols-2 gap-3">
+        // Knöpfe immer Platz halten lassen: sonst springt die Seite beim Weiterschalten.
+        <div className={`grid grid-cols-2 gap-3 ${flipped ? '' : 'invisible'}`} aria-hidden={!flipped}>
             <button
               type="button"
+              tabIndex={flipped ? 0 : -1}
               className="rounded-xl bg-rose-600 py-3 font-semibold text-white"
               onClick={() => done('wrong')}
             >
@@ -105,13 +112,13 @@ export function Flashcard({ items, settings, onResults }: ModeProps) {
             </button>
             <button
               type="button"
+              tabIndex={flipped ? 0 : -1}
               className="rounded-xl bg-emerald-600 py-3 font-semibold text-white"
               onClick={() => done('correct')}
             >
               Gewusst
             </button>
-          </div>
-        )
+        </div>
       )}
     </div>
   )

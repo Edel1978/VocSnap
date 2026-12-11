@@ -77,7 +77,15 @@ export const GENERATE_MAX_TEXT = 6000
 export const GENERATE_COUNTS = [10, 20, 30]
 
 // Sprachcodes der App → Tesseract-Sprachdaten. Neue Sprache: Paket @tesseract.js-data/<code> installieren.
-export const TESSERACT_LANGS: Record<string, string> = { en: 'eng', fr: 'fra', de: 'deu' }
+export const TESSERACT_LANGS: Record<string, string> = {
+  en: 'eng',
+  fr: 'fra',
+  es: 'spa',
+  it: 'ita',
+  la: 'lat',
+  tr: 'tur',
+  de: 'deu',
+}
 
 // Worker, Kern und Sprachdaten liegen in der App selbst (scripts/copy-tesseract.mjs), relativ zum Basis-Pfad.
 export const TESSERACT_ASSETS = 'tesseract/'

@@ -40,7 +40,8 @@ export function Splash() {
     <div
       role="presentation"
       onClick={() => setVisible(false)}
-      className="fixed inset-0 z-[60] flex flex-col items-center justify-center"
+      // iPhone-App: beim Start meldet iOS teils zu wenig Höhe, unten bliebe ein weißer Streifen. Darum nach unten verlängert.
+      className="fixed inset-x-0 top-0 -bottom-24 z-[60] flex flex-col items-center justify-center pb-24"
       style={{
         background: `linear-gradient(135deg, ${LOGO.from}, ${LOGO.to})`,
         animation: anim(['splash-out', 300, TOTAL_MS - 300, 'ease-in']),

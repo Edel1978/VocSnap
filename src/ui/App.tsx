@@ -72,6 +72,8 @@ export function App() {
             </ErrorBoundaryForPath>
           </main>
           <nav data-tour="nav" className="fixed inset-x-0 bottom-0 bg-white/90 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_-12px_rgb(79_70_229/0.35)] backdrop-blur dark:bg-slate-900/90">
+            {/* iPhone-App: Fläche unter der Leiste füllen, falls iOS beim Start zu wenig Höhe meldet. */}
+            <div aria-hidden="true" className="absolute inset-x-0 top-full h-24 bg-white dark:bg-slate-900" />
             <div className="mx-auto flex max-w-xl gap-1">
               {TABS.map((t) => (
                 <NavLink key={t.to} to={t.to} end={t.to === '/'} className={tab}>

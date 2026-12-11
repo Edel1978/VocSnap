@@ -2,6 +2,11 @@
 export const LANGUAGES = [
   { code: 'en', label: 'Englisch', speech: 'en-GB', color: '#6366F1' },
   { code: 'fr', label: 'Französisch', speech: 'fr-FR', color: '#EC4899' },
+  { code: 'es', label: 'Spanisch', speech: 'es-ES', color: '#F59E0B' },
+  { code: 'it', label: 'Italienisch', speech: 'it-IT', color: '#0EA5E9' },
+  // Für Latein gibt es keine eigene Stimme, die italienische liest es am ehesten passend.
+  { code: 'la', label: 'Latein', speech: 'it-IT', color: '#A855F7' },
+  { code: 'tr', label: 'Türkisch', speech: 'tr-TR', color: '#EF4444' },
   { code: 'de', label: 'Deutsch', speech: 'de-DE', color: '#10B981' },
 ] as const
 

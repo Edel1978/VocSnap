@@ -258,9 +258,10 @@ function Setup(props: {
                   mode === id ? 'ring-4 ring-amber-300 ring-offset-2 ring-offset-slate-50 dark:ring-offset-slate-950' : ''
                 } ${i === 0 && shownModes.length % 2 === 1 ? 'col-span-2' : ''}`}
               >
-                <Emoji name={meta.emoji} className="size-10 drop-shadow" />
-                <span className="min-w-0">
-                  <span className="block font-display text-[17px] leading-tight font-semibold">{MODES.find((m) => m.id === id)?.label}</span>
+                <Emoji name={meta.emoji} className="size-8 shrink-0 drop-shadow min-[360px]:size-10" />
+                {/* Schmale iPhones: kleinere Schrift und Silbentrennung, sonst ragt „Schreiben" aus der Kachel. */}
+                <span className="min-w-0 hyphens-auto break-words">
+                  <span className="block font-display text-[15px] leading-tight font-semibold min-[360px]:text-[17px]">{MODES.find((m) => m.id === id)?.label}</span>
                   <span className="block text-[11px] font-semibold opacity-90">{meta.text}</span>
                 </span>
                 {mode === id && <span className="absolute top-2 right-2 rounded-full bg-white/25 px-1.5 text-[10px] font-extrabold">zuletzt</span>}
