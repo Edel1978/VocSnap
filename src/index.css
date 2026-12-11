@@ -83,6 +83,8 @@
 
 html {
   -webkit-tap-highlight-color: transparent;
+  /* Kein Doppeltipp-Zoom: schnelle Tipps hintereinander kommen sonst verzögert oder doppelt an. */
+  touch-action: manipulation;
 }
 
 /* iPhone: Datumsfeld ist sonst breiter als die Karte und der Text steht mittig. */
