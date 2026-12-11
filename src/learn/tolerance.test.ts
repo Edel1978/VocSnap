@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { distance, grade, variants } from './tolerance'
+import { distance, grade, meanings, variants } from './tolerance'
 
 describe('Fehlertoleranz', () => {
   it('richtig bei exakter Eingabe, Leerzeichen egal', () => {
@@ -33,6 +33,21 @@ describe('Fehlertoleranz', () => {
     expect(grade('riesig', 'groß, riesig')).toBe('correct')
     expect(grade('Wagen', 'Auto / Wagen')).toBe('correct')
     expect(grade('Wgen', 'Auto; Wagen')).toBe('half')
+  })
+
+  it('mehrere eingetippte Antworten müssen alle stimmen', () => {
+    expect(grade('Bank, Ufer', 'Bank, Ufer')).toBe('correct')
+    expect(grade('Ufer / Bank', 'Bank, Ufer')).toBe('correct')
+    expect(grade('Bank und Ufer', 'Bank, Ufer')).toBe('correct')
+    expect(grade('Bank, Ufr', 'Bank, Ufer')).toBe('half')
+    expect(grade('Bank, Hund', 'Bank, Ufer')).toBe('wrong')
+    expect(grade('Ein- und Ausgang', 'Ein- und Ausgang')).toBe('correct')
+    expect(grade('Bank', 'die Bank, das Ufer')).toBe('half')
+  })
+
+  it('zerlegt eine Übersetzung in Bedeutungen', () => {
+    expect(meanings(' Bank,  Ufer ;Damm/ ')).toEqual(['Bank', 'Ufer', 'Damm'])
+    expect(meanings('')).toEqual([])
   })
 
   it('Klammern sind optional', () => {
