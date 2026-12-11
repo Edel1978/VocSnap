@@ -246,7 +246,8 @@ function Badges({ stats }: { stats: ProfileStats }) {
           </button>
         ))}
       </div>
-      <ul className="grid grid-cols-3 gap-2.5">
+      {/* Schmale iPhones: zwei Spalten, sonst passen Namen wie „Dranbleiben" nicht in die Kachel. */}
+      <ul className="grid grid-cols-2 gap-2.5 min-[360px]:grid-cols-3">
         {shown.map(({ b, p }, i) => (
           <BadgeTile key={b.id} badge={b} progress={p} delay={i * 30} />
         ))}
