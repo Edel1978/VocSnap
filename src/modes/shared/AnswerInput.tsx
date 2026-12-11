@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import type { ReviewResult } from '../../data/types'
 import { solution } from '../../learn/session'
-import { grade } from '../../learn/tolerance'
+import { grade, meanings } from '../../learn/tolerance'
 import type { ModeProps } from '../types'
 import { Extras } from './Extras'
 import { Feedback } from './Feedback'
@@ -11,6 +11,7 @@ export function AnswerInput({ items, onResults, children }: Pick<ModeProps, 'ite
   const item = items[0]
   const [value, setValue] = useState('')
   const [result, setResult] = useState<ReviewResult | null>(null)
+  const count = meanings(solution(item)).length
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -42,6 +43,7 @@ export function AnswerInput({ items, onResults, children }: Pick<ModeProps, 'ite
           </button>
         )}
       </form>
+      {!result && count > 1 && <p className="-mt-2 text-center text-sm text-slate-500">{count} Bedeutungen, eine reicht.</p>}
       {!result && (
         <button type="button" className="text-sm text-slate-500" onClick={() => setResult('wrong')}>
           Weiß ich nicht

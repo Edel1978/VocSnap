@@ -28,12 +28,18 @@ export function distance(a: string, b: string, max = 2): number {
   return prev[b.length]
 }
 
+// Einzelne Bedeutungen einer Übersetzung („Bank, Ufer" → Bank, Ufer). Trenner: Komma, Semikolon, Schrägstrich.
+export function meanings(text: string): string[] {
+  return text
+    .split(/[,;/]/)
+    .map(clean)
+    .filter(Boolean)
+}
+
 // Mehrere richtige Antworten („groß, riesig", „Auto / Wagen") und optionale Teile in Klammern („(sich) freuen").
 export function variants(expected: string): string[] {
   const out = new Set<string>()
-  for (const part of expected.split(/[,;/]/)) {
-    const p = clean(part)
-    if (!p) continue
+  for (const p of meanings(expected)) {
     out.add(clean(p.replace(/[()]/g, '')))
     out.add(clean(p.replace(/\([^)]*\)/g, '')))
   }
@@ -64,9 +70,7 @@ function gradeOne(input: string, expected: string): ReviewResult {
 
 const RANK: Record<ReviewResult, number> = { correct: 2, half: 1, wrong: 0 }
 
-export function grade(input: string, expected: string): ReviewResult {
-  const typed = clean(input)
-  if (!typed) return 'wrong'
+function gradeBest(typed: string, expected: string): ReviewResult {
   let best: ReviewResult = 'wrong'
   for (const v of variants(expected)) {
     const r = gradeOne(typed, v)
@@ -74,4 +78,16 @@ export function grade(input: string, expected: string): ReviewResult {
     if (best === 'correct') break
   }
   return best
+}
+
+// Eine Bedeutung reicht. Werden mehrere eingetippt („Bank, Ufer" oder „Bank und Ufer"), muss jede stimmen.
+export function grade(input: string, expected: string): ReviewResult {
+  const typed = clean(input)
+  if (!typed) return 'wrong'
+  const whole = gradeBest(typed, expected)
+  const parts = typed.split(/\s*(?:[,;/]|\s(?:und|and|et|y|e|ve)\s)\s*/i).map(clean).filter(Boolean)
+  if (whole === 'correct' || parts.length < 2) return whole
+  const each = parts.map((p) => RANK[gradeBest(p, expected)])
+  const split = (['wrong', 'half', 'correct'] as const)[Math.min(...each)]
+  return RANK[split] > RANK[whole] ? split : whole
 }
