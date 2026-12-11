@@ -10,7 +10,9 @@ export function spokenSide(item: StudyItem): { say: string; lang: string; cue: s
     : { say: word.translation, lang: langs.target, cue: word.term }
 }
 
-const ARTICLES = /^(the|a|an|le|la|les|l'|un|une|des|der|die|das|ein|eine) ?/
+// Ohne Lookbehind, das kennen ältere iPhones nicht.
+const ARTICLES =
+  /^(?:(?:the|a|an|le|la|les|un|une|des|der|die|das|ein|eine|el|los|las|una|unos|unas|il|lo|i|gli|uno) |(?:l|un)')/
 
 // Spracherkennung liefert Groß-/Kleinschreibung und Satzzeichen uneinheitlich, Artikel oft gar nicht.
 function norm(s: string): string {

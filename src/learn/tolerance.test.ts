@@ -45,6 +45,9 @@ describe('Fehlertoleranz', () => {
     expect(grade('maison', 'la maison')).toBe('half')
     expect(grade('arbre', "l'arbre")).toBe('half')
     expect(grade('der Hund', 'der Hund')).toBe('correct')
+    expect(grade('perro', 'el perro')).toBe('half')
+    expect(grade('libri', 'i libri')).toBe('half')
+    expect(grade('amica', "un'amica")).toBe('half')
   })
 
   it('normalisiert Apostrophe und Unicode', () => {

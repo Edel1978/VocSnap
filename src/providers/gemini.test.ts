@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PROVIDERS } from '../config/providers'
+import { existsSync } from 'node:fs'
+import { LANGUAGES } from '../config/languages'
+import { PROVIDERS, TESSERACT_LANGS } from '../config/providers'
 import { buildBody, geminiProvider, parseResponse } from './gemini'
 import { tesseractLangs } from './tesseract'
 
@@ -60,5 +62,12 @@ describe('Tesseract', () => {
     expect(tesseractLangs('fr', 'de')).toEqual(['fra', 'deu'])
     expect(tesseractLangs('en', 'en')).toEqual(['eng'])
     expect(tesseractLangs('xx', 'de')).toEqual(['deu'])
+  })
+
+  it('hat Sprachdaten für jede wählbare Sprache', () => {
+    for (const l of LANGUAGES) {
+      expect(TESSERACT_LANGS[l.code]).toBeTruthy()
+      expect(existsSync(`node_modules/@tesseract.js-data/${TESSERACT_LANGS[l.code]}`)).toBe(true)
+    }
   })
 })
