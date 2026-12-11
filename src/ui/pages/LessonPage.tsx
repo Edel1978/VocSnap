@@ -14,6 +14,7 @@ import { LessonForm } from '../LessonForm'
 import { button, card, danger, input, muted, primary, wordsLabel } from '../ui'
 import { useAsync } from '../useAsync'
 import { WordForm } from '../WordForm'
+import { findDuplicate } from '../../learn/duplicates'
 
 export function NewLessonPage() {
   const { store, profile } = useApp()
@@ -189,6 +190,7 @@ export function LessonPage() {
           <Section title="Von Hand eintragen">
             <WordForm
               submitLabel="Hinzufügen"
+              duplicateOf={(term) => findDuplicate(words, term)}
               onSubmit={async (w) => {
                 await store.createWord({ ...w, lesson_id: lesson.id })
                 reload()
@@ -215,6 +217,7 @@ export function LessonPage() {
                   <WordForm
                     initial={w}
                     submitLabel="Speichern"
+                    duplicateOf={(term) => findDuplicate(words, term, w.id)}
                     onCancel={() => setEditingWord(null)}
                     onSubmit={async (patch) => {
                       await store.updateWord(w.id, patch)

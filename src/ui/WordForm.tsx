@@ -14,6 +14,8 @@ export function WordForm(props: {
   submitLabel: string
   onSubmit: (w: WordFields) => Promise<void>
   onCancel?: () => void
+  // Vorhandenes Wort mit gleichem Begriff, dann fragt das Formular vor dem Speichern nach.
+  duplicateOf?: (term: string) => { term: string; translation: string } | undefined
 }) {
   const [w, setW] = useState<WordFields>(props.initial ?? EMPTY)
   // Jede Bedeutung in einem eigenen Feld, gespeichert wird wie bisher „Bank, Ufer".
@@ -24,15 +26,22 @@ export function WordForm(props: {
   const [more, setMore] = useState(Boolean(props.initial?.example_sentence || props.initial?.warning_note || props.initial?.word_type))
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [duplicate, setDuplicate] = useState<{ term: string; translation: string } | null>(null)
   const termRef = useRef<HTMLInputElement>(null)
   const set = (k: keyof WordFields) => (e: { target: { value: string } }) => setW({ ...w, [k]: e.target.value })
   const translation = parts.map((p) => p.trim()).filter(Boolean).join(', ')
   const valid = w.term.trim() && translation
   const setPart = (i: number, v: string) => setParts(parts.map((p, j) => (j === i ? v : p)))
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
+  const submit = async (e: FormEvent | null, force = false) => {
+    e?.preventDefault()
     if (!valid) return
+    const dup = force ? undefined : props.duplicateOf?.(w.term)
+    if (dup) {
+      setDuplicate(dup)
+      return
+    }
+    setDuplicate(null)
     setBusy(true)
     setFailed(false)
     try {
@@ -52,7 +61,17 @@ export function WordForm(props: {
 
   return (
     <form onSubmit={submit} className="space-y-2">
-      <input ref={termRef} className={input} placeholder="Begriff (Fremdsprache)" value={w.term} onChange={set('term')} autoCapitalize="off" />
+      <input
+        ref={termRef}
+        className={input}
+        placeholder="Begriff (Fremdsprache)"
+        value={w.term}
+        onChange={(e) => {
+          setDuplicate(null)
+          set('term')(e)
+        }}
+        autoCapitalize="off"
+      />
       {parts.map((p, i) => (
         <div key={i} className="flex gap-2">
           <input
@@ -90,6 +109,21 @@ export function WordForm(props: {
           + Beispielsatz, Warnhinweis, Wortart
         </button>
       )}
+      {duplicate ? (
+        <div role="alert" className="space-y-2 rounded-2xl bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          <p>
+            <b>„{duplicate.term}“</b> steht schon in dieser Lektion ({duplicate.translation}). Trotzdem {props.initial ? 'speichern' : 'hinzufügen'}?
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className={`${button} py-2`} onClick={() => setDuplicate(null)}>
+              Nein
+            </button>
+            <button type="button" className={`${primary} py-2`} disabled={busy} onClick={() => submit(null, true)}>
+              Ja, trotzdem
+            </button>
+          </div>
+        </div>
+      ) : (
       <div className="flex gap-2">
         <button type="submit" className={`${primary} flex-1 py-2`} disabled={!valid || busy}>
           {props.submitLabel}
@@ -100,6 +134,7 @@ export function WordForm(props: {
           </button>
         )}
       </div>
+      )}
       {failed && <ErrorBox>Speichern hat nicht geklappt. Bitte nochmal versuchen.</ErrorBox>}
     </form>
   )
