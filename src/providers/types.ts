@@ -62,6 +62,8 @@ export class ScanError extends Error {
 export interface OcrProvider {
   id: ProviderId
   recognize(req: ScanRequest): Promise<ScanResult>
+  // Optional vorab starten (z. B. Texterkennung laden, während noch fotografiert wird).
+  warmUp?(sourceLang: string, targetLang: string): void
   // Nur Anbieter mit generates in der Konfiguration.
   generate?(req: GenerateRequest): Promise<ScannedWord[]>
 }

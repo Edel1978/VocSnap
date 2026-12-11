@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { nowIso } from '../../data/ids'
 import type { Lesson, Word } from '../../data/types'
 import {
   answer,
@@ -341,12 +342,9 @@ function RoundView({
   // Richtige Antworten in Folge (halb zählt mit, falsch setzt zurück).
   const [combo, setCombo] = useState(0)
 
-  const onResults = useCallback(
-    (results: ModeResult[]) => {
-      let next = session
+  const save = useCallback(
+    (results: ModeResult[], at: string) => {
       for (const { item, result } of results) {
-        next = answer(next, result)
-        setCombo((c) => (result === 'wrong' ? 0 : c + 1))
         const saving = store
           .addReviewEvent({
             word_id: item.word.id,
@@ -354,15 +352,59 @@ function RoundView({
             direction: item.direction,
             mode: round.mode,
             result,
+            at,
           })
           .then((e) => saved.current.add(e.id))
           .catch(() => setSaveError(true))
         pending.current.push(saving)
       }
+    },
+    [store, profileId, round.mode],
+  )
+
+  // Karteikarte: die letzte Antwort wird erst mit der nächsten gespeichert, bis dahin lässt sie sich zurücknehmen.
+  // So bleibt es beim Grundsatz „Ereignisse nur anhängen".
+  const held = useRef<{ results: ModeResult[]; at: string; before: SessionState; combo: number } | null>(null)
+  const flush = useCallback(() => {
+    const h = held.current
+    held.current = null
+    if (h) save(h.results, h.at)
+  }, [save])
+  // Beim Verlassen der Runde oder wenn die App in den Hintergrund geht, sofort speichern.
+  useEffect(() => {
+    const onHide = () => document.visibilityState === 'hidden' && flush()
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      document.removeEventListener('visibilitychange', onHide)
+      flush()
+    }
+  }, [flush])
+
+  const onResults = useCallback(
+    (results: ModeResult[]) => {
+      let next = session
+      let nextCombo = combo
+      for (const { result } of results) {
+        next = answer(next, result)
+        nextCombo = result === 'wrong' ? 0 : nextCombo + 1
+      }
+      flush()
+      const at = nowIso()
+      if (round.mode === 'flashcard' && !isFinished(next)) held.current = { results, at, before: session, combo }
+      else save(results, at)
+      setCombo(nextCombo)
       setRound({ ...round, session: next })
     },
-    [session, store, profileId, round, setRound],
+    [session, combo, round, setRound, flush, save],
   )
+
+  const undo = () => {
+    const h = held.current
+    if (!h) return
+    held.current = null
+    setCombo(h.combo)
+    setRound({ ...round, session: h.before })
+  }
 
   if (!mode) return <ErrorBox>Dieser Lernmodus ist nicht verfügbar.</ErrorBox>
 
@@ -441,13 +483,22 @@ function RoundView({
         </span>
       </div>
       <div className="flex h-14 items-center gap-2">
-        <Mascot mood={last === 'wrong' ? 'happy' : last ? 'cheer' : 'happy'} className="w-14" />
+        <Mascot mood={last === 'wrong' ? 'happy' : last ? 'cheer' : 'happy'} className="w-14 shrink-0" />
         {combo >= 3 ? (
           <span key={combo} className="flex animate-pop items-center gap-1 rounded-full bg-orange-100 px-3 py-1 text-sm font-extrabold text-orange-600 dark:bg-orange-950">
             <Emoji name="fire" className="size-5" /> {combo} in Folge!
           </span>
         ) : (
           <span className={`${muted} font-semibold`}>{last === 'wrong' ? 'Nicht schlimm, weiter geht’s!' : last ? 'Weiter so!' : 'Los geht’s!'}</span>
+        )}
+        {held.current && (
+          <button
+            type="button"
+            className="ml-auto min-h-11 shrink-0 rounded-full bg-white px-3 text-sm font-bold text-indigo-600 shadow-card active:bg-indigo-50 dark:bg-slate-800 dark:text-indigo-300"
+            onClick={undo}
+          >
+            ↶ Rückgängig
+          </button>
         )}
       </div>
       <div key={session.index} data-tour="round" className="animate-slide">

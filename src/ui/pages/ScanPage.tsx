@@ -40,6 +40,15 @@ export function ScanPage() {
   const fileRef = useRef<HTMLInputElement>(null)
   const chain = settings.providerOrder.filter((p) => hasKey(p, settings.apiKeys))
 
+  // Erster Anbieter ist die Texterkennung im Gerät (oder kein Internet): schon laden, während noch fotografiert wird.
+  const langs = lesson.state === 'ready' && lesson.data ? `${lesson.data.source_lang}|${lesson.data.target_lang}` : ''
+  const local = chain[0] === 'tesseract' || (!navigator.onLine && chain.includes('tesseract'))
+  useEffect(() => {
+    if (!langs || !local) return
+    const [source, target] = langs.split('|')
+    createProvider('tesseract', {}).warmUp?.(source, target)
+  }, [langs, local])
+
   // Vorschau-URLs freigeben, sobald Fotos verworfen werden.
   useEffect(() => {
     const urls = photos.map((p) => URL.createObjectURL(p))

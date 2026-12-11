@@ -6,10 +6,26 @@ import type { Store } from './store'
 import type { Exam, Lesson, Profile, ReviewEvent, SyncRecord, Word } from './types'
 
 export class DexieStore implements Store {
+  // Lernverlauf je Profil im Speicher: jede Seite braucht ihn, aus der Datenbank wäre er bei vielen tausend
+  // Abfragen jedes Mal langsam. Nur ein Zwischenspeicher, die Datenbank bleibt maßgeblich.
+  private events = new Map<string, ReviewEvent[]>()
+  // Zählt Schreibvorgänge, damit ein gerade laufendes Laden keinen veralteten Stand ablegt.
+  private eventsVersion = 0
+
   constructor(
     private db: VocSnapDb,
     private deviceId: string,
-  ) {}
+  ) {
+    // Zurück in der App: neu laden, falls ein anderer Tab etwas geändert hat.
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && this.clearEventCache())
+    }
+  }
+
+  private clearEventCache(): void {
+    this.events.clear()
+    this.eventsVersion++
+  }
 
   private meta(): SyncRecord {
     const now = nowIso()
@@ -134,12 +150,26 @@ export class DexieStore implements Store {
   async addReviewEvent(input: Parameters<Store['addReviewEvent']>[0]) {
     const meta = this.meta()
     const row: ReviewEvent = { ...input, at: input.at ?? meta.created_at, ...meta }
+    this.eventsVersion++
     await this.db.reviewEvents.add(row)
+    this.eventsVersion++
+    const list = this.events.get(row.profile_id)
+    if (list) {
+      // Sortiert einfügen, meist ganz hinten.
+      let i = list.length
+      while (i > 0 && list[i - 1].at > row.at) i--
+      list.splice(i, 0, row)
+    }
     return row
   }
   async listReviewEvents(profileId: string) {
+    const cached = this.events.get(profileId)
+    if (cached) return cached.slice()
+    const version = this.eventsVersion
     const rows = await this.active(this.db.reviewEvents.where('profile_id').equals(profileId).toArray())
-    return rows.sort((a, b) => a.at.localeCompare(b.at))
+    rows.sort((a, b) => a.at.localeCompare(b.at))
+    if (version === this.eventsVersion) this.events.set(profileId, rows)
+    return rows.slice()
   }
 
   async exportAll(): Promise<ExchangeData> {
@@ -158,6 +188,7 @@ export class DexieStore implements Store {
 
   async importAll(data: ExchangeData): Promise<ImportSummary> {
     const db = this.db
+    this.clearEventCache()
     return db.transaction('rw', [db.profiles, db.lessons, db.words, db.reviewEvents, db.exams], async () => {
       const profiles = mergeRecords(await db.profiles.toArray(), data.profiles)
       const lessons = mergeRecords(await db.lessons.toArray(), data.lessons)
@@ -169,6 +200,7 @@ export class DexieStore implements Store {
       await db.words.bulkPut(words)
       await db.reviewEvents.bulkPut(reviewEvents)
       await db.exams.bulkPut(exams)
+      this.clearEventCache()
       return {
         profiles: profiles.length,
         lessons: lessons.length,

@@ -18,11 +18,24 @@ export function DataSection() {
     setMessage(null)
     try {
       const data = await store.exportAll()
-      const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })
-      const url = URL.createObjectURL(blob)
+      const name = `vocsnap-${data.exported_at.slice(0, 10)}.json`
+      const file = new File([JSON.stringify(data, null, 1)], name, { type: 'application/json' })
+      // Handy und Tablet: Teilen-Menü (In Dateien sichern, AirDrop, Nachricht …). Am Computer normaler Download.
+      const touch = window.matchMedia('(pointer: coarse)').matches
+      if (touch && navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'VocSnap-Sicherung' })
+          updateSettings({ lastBackup: new Date().toISOString() })
+          return
+        } catch (e) {
+          // Selbst abgebrochen: nichts tun. Sonst (z. B. Teilen nicht erlaubt) unten herunterladen.
+          if (e instanceof DOMException && e.name === 'AbortError') return
+        }
+      }
+      const url = URL.createObjectURL(file)
       const a = document.createElement('a')
       a.href = url
-      a.download = `vocsnap-${data.exported_at.slice(0, 10)}.json`
+      a.download = name
       a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
       updateSettings({ lastBackup: new Date().toISOString() })
@@ -58,7 +71,8 @@ export function DataSection() {
   return (
     <Section title="Sichern und wiederherstellen">
       <p className={`${muted} mb-3`}>
-        Sicherung als Datei. Beim Import werden Daten zusammengeführt, nichts wird gelöscht. Neuere Änderungen gewinnen.
+        „Sichern“ speichert alle Lektionen und den Lernstand in einer Datei. Auf dem Handy öffnet sich dafür das Teilen-Menü, z. B. „In
+        Dateien sichern“. „Laden“ holt eine Sicherung zurück, dabei wird nichts gelöscht, neuere Änderungen gewinnen.
       </p>
       <p className={`${muted} mb-3`}>
         {settings.lastBackup
@@ -68,10 +82,10 @@ export function DataSection() {
       </p>
       <div className="flex gap-2">
         <button type="button" className={`${button} flex-1 py-3`} onClick={exportFile}>
-          Exportieren
+          Sichern
         </button>
         <button type="button" className={`${button} flex-1 py-3`} disabled={busy} onClick={() => fileRef.current?.click()}>
-          Importieren
+          Laden
         </button>
       </div>
       <input
