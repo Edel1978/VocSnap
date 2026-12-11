@@ -31,13 +31,16 @@ export function Feedback({ result, solution, onNext }: { result: ReviewResult; s
   const t = TEXT[result]
   return (
     <div className="space-y-3">
-      <div className={`animate-pop rounded-2xl p-4 ${t.cls} ${result === 'wrong' ? 'animate-shake' : ''}`}>
-        <p className="font-semibold">{t.title}</p>
-        {result !== 'correct' && (
-          <p className="mt-1">
-            Lösung: <span className="font-semibold">{solution}</span>
-          </p>
-        )}
+      {/* Zwei Ebenen: Aufploppen und Wackeln wären auf einem Element dieselbe CSS-Eigenschaft, eins ginge verloren. */}
+      <div className="animate-pop">
+        <div className={`rounded-2xl p-4 ${t.cls} ${result === 'wrong' ? 'animate-shake [animation-delay:380ms]' : ''}`}>
+          <p className="font-semibold">{t.title}</p>
+          {result !== 'correct' && (
+            <p className="mt-1">
+              Lösung: <span className="font-semibold">{solution}</span>
+            </p>
+          )}
+        </div>
       </div>
       <button type="button" autoFocus className={`w-full ${primary}`} onClick={onNext}>
         Weiter
